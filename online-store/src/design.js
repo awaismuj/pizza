@@ -106,13 +106,10 @@ body::before { opacity: 0.025; }
 }
 .v2-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--basil); box-shadow: 0 0 0 3px rgba(26,158,86,.18); }
 .v2-hero h1 {
-  margin: 10px 0 4px;
-  font-size: clamp(1.55rem, 2.6vw, 2.5rem);
-  line-height: 1.1; letter-spacing: -0.03em; font-weight: 850;
-  font-variation-settings: "wdth" 108;
+  margin: 10px 0 0;
+  font-size: 1.1rem;
+  line-height: 1.4; letter-spacing: normal; font-weight: 500;
 }
-.v2-hero h1 em { font-style: normal; color: var(--ember); }
-.v2-hero p.lead { margin: 0; color: var(--flour-dim); font-size: clamp(.92rem, 1.1vw, 1.05rem); }
 .v2-cta { display: flex; flex-wrap: wrap; gap: 10px; }
 .v2-cta .gzp-btn { padding: 12px 22px; border-radius: 999px; font-size: .95rem; }
 .v2-cta .gzp-btn-ghost { background: #fff; }

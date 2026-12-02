@@ -14,21 +14,34 @@ import { FoodIcon } from "../shared/AppIcons";
 // value as text is what showed the raw path next to the category name.
 const isImageIcon = (value = "") => value.startsWith("http") || value.startsWith("/uploads/");
 
-const MenuIcon = ({ icon }) =>
-  isImageIcon(icon) ? (
-    <img
-      src={resolveImageUrl(icon)}
-      alt=""
-      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-      onError={(e) => {
-        e.currentTarget.style.display = "none";
-      }}
-    />
-  ) : (
-    <FoodIcon icon={icon} className="h-10 w-10 text-white/90 drop-shadow-md" />
-  );
+const MenuIcon = ({ icon }) => {
+  if (!isImageIcon(icon)) {
+    return <FoodIcon icon={icon} className="h-10 w-10 text-white/90 drop-shadow-md" />;
+  }
 
-const palette = ["#b73e3e", "#5b45b0", "#7f167f", "#735f32", "#1d2569", "#285430", "#b73e3e", "#5b45b0"];
+  const imageUrl = resolveImageUrl(icon);
+  const hideBrokenImage = (event) => {
+    event.currentTarget.style.display = "none";
+  };
+
+  return (
+    <div className="relative h-full w-full">
+      <img
+        src={imageUrl}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl"
+        onError={hideBrokenImage}
+      />
+      <img
+        src={imageUrl}
+        alt=""
+        className="relative z-10 h-full w-full object-contain"
+        onError={hideBrokenImage}
+      />
+    </div>
+  );
+};
 
 const categoryIcons = {
   starters: "bowl",
@@ -89,10 +102,9 @@ const MenuContainer = ({ onAddToCart }) => {
     const dishes = dishesData?.data?.data ?? [];
     const deals = (dealsData?.data?.data ?? []).filter((d) => d.isActive !== false);
 
-    const categoryMenus = categories.map((category, index) => ({
+    const categoryMenus = categories.map((category) => ({
       id: category._id,
       name: category.name,
-      bgColor: palette[index % palette.length],
       icon: category.icon || getCategoryIcon(category.name),
       items: dishes
         .filter((dish) => {
@@ -121,7 +133,6 @@ const MenuContainer = ({ onAddToCart }) => {
       const dealMenu = {
         id: "__deals__",
         name: "Deals",
-        bgColor: "#c8102e",
         icon: "flame",
         items: deals.map((deal) => ({
           id: deal._id,
@@ -442,17 +453,22 @@ const MenuContainer = ({ onAddToCart }) => {
               return (
                 <div
                   key={menu.id}
-                  className={`group cursor-pointer overflow-hidden rounded-xl border border-white/10 shadow-md transition duration-200 hover:-translate-y-0.5 hover:shadow-xl ${
+                  className={`group cursor-pointer overflow-hidden rounded-xl border border-white/10 bg-[#252525] shadow-md transition duration-200 hover:-translate-y-0.5 hover:shadow-xl ${
                     selected?.id === menu.id ? "ring-2 ring-white/70" : ""
                   }`}
-                  style={{ backgroundColor: menu.bgColor }}
                   onClick={() => {
                     setSelected(menu);
                     setItemId(0);
                     setItemCount(0);
                   }}
                 >
-                  <div className="relative flex h-24 items-center justify-center overflow-hidden bg-black/10 sm:h-32">
+                  <div
+                    className={`relative flex items-center justify-center overflow-hidden bg-[#1a1a1a] ${
+                      isImageIcon(menu.icon)
+                        ? "aspect-video min-h-[96px] sm:min-h-[120px]"
+                        : "h-24 sm:h-32"
+                    }`}
+                  >
                     <MenuIcon icon={menu.icon} />
                     {isImageIcon(menu.icon) && (
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />

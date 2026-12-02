@@ -98,10 +98,7 @@ export const HeroIntro = ({ onOrder, onTrack, summary }) => (
           <span className="v2-eyebrow">
             <i /> Delivery &amp; pickup in Gojra
           </span>
-          <h1>
-            Hot, cheesy &amp; <em>delivered</em> to your door
-          </h1>
-          <p className="lead">Fresh pizzas, burgers and sides made to order.</p>
+          <h1>Hot, cheesy &amp; delivered to your door</h1>
         </div>
 
         <div className="v2-cta">
