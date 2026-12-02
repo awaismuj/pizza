@@ -14,34 +14,17 @@ import { FoodIcon } from "../shared/AppIcons";
 // value as text is what showed the raw path next to the category name.
 const isImageIcon = (value = "") => value.startsWith("http") || value.startsWith("/uploads/");
 
-const MenuIcon = ({ icon }) => {
-  if (!isImageIcon(icon)) {
-    return <FoodIcon icon={icon} className="h-10 w-10 text-white/90 drop-shadow-md" />;
-  }
-
-  const imageUrl = resolveImageUrl(icon);
-  const hideBrokenImage = (event) => {
-    event.currentTarget.style.display = "none";
-  };
-
-  return (
-    <div className="relative h-full w-full">
-      <img
-        src={imageUrl}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl"
-        onError={hideBrokenImage}
-      />
-      <img
-        src={imageUrl}
-        alt=""
-        className="relative z-10 h-full w-full object-contain"
-        onError={hideBrokenImage}
-      />
-    </div>
+const MenuIcon = ({ icon, onImageError }) =>
+  isImageIcon(icon) ? (
+    <img
+      src={resolveImageUrl(icon)}
+      alt=""
+      className="absolute inset-0 h-full w-full object-cover"
+      onError={onImageError}
+    />
+  ) : (
+    <FoodIcon icon={icon} className="h-8 w-8 text-white/90 drop-shadow-md" />
   );
-};
 
 const categoryIcons = {
   starters: "bowl",
@@ -70,6 +53,7 @@ const MenuContainer = ({ onAddToCart }) => {
   const [itemCount, setItemCount] = useState(0);
   const [itemId, setItemId] = useState();
   const [search, setSearch] = useState("");
+  const [failedCategoryImages, setFailedCategoryImages] = useState({});
   // { [dishId]: { size, crust } } — which size/crust is currently picked
   // for items that have variants. Defaults to the first variant once its
   // dish is seen, so there's always a valid (priced) selection.
@@ -450,6 +434,9 @@ const MenuContainer = ({ onAddToCart }) => {
         <>
           <div className="grid grid-cols-2 gap-3 px-4 py-4 w-full sm:gap-4 sm:grid-cols-3 sm:px-6 xl:grid-cols-4 lg:px-10">
             {dynamicMenus.map((menu) => {
+              const imageKey = `${menu.id}:${menu.icon}`;
+              const hasPhoto = isImageIcon(menu.icon) && !failedCategoryImages[imageKey];
+
               return (
                 <div
                   key={menu.id}
@@ -464,13 +451,16 @@ const MenuContainer = ({ onAddToCart }) => {
                 >
                   <div
                     className={`relative flex items-center justify-center overflow-hidden bg-[#1a1a1a] ${
-                      isImageIcon(menu.icon)
+                      hasPhoto
                         ? "aspect-video min-h-[96px] sm:min-h-[120px]"
-                        : "h-24 sm:h-32"
+                        : "h-12 sm:h-14"
                     }`}
                   >
-                    <MenuIcon icon={menu.icon} />
-                    {isImageIcon(menu.icon) && (
+                    <MenuIcon
+                      icon={hasPhoto ? menu.icon : isImageIcon(menu.icon) ? getCategoryIcon(menu.name) : menu.icon}
+                      onImageError={() => setFailedCategoryImages((previous) => ({ ...previous, [imageKey]: true }))}
+                    />
+                    {hasPhoto && (
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
                     )}
                     {selected?.id === menu.id && (
