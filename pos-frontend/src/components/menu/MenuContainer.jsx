@@ -19,13 +19,13 @@ const MenuIcon = ({ icon }) =>
     <img
       src={resolveImageUrl(icon)}
       alt=""
-      className="mr-1 inline-block h-7 w-7 rounded-md object-cover align-middle"
+      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
       onError={(e) => {
         e.currentTarget.style.display = "none";
       }}
     />
   ) : (
-    <FoodIcon icon={icon} className="mr-1 inline-block align-middle" />
+    <FoodIcon icon={icon} className="h-10 w-10 text-white/90 drop-shadow-md" />
   );
 
 const palette = ["#b73e3e", "#5b45b0", "#7f167f", "#735f32", "#1d2569", "#285430", "#b73e3e", "#5b45b0"];
@@ -437,18 +437,14 @@ const MenuContainer = ({ onAddToCart }) => {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 px-4 py-4 w-full sm:gap-4 sm:grid-cols-3 sm:px-6 lg:grid-cols-4 lg:px-10">
+          <div className="grid grid-cols-2 gap-3 px-4 py-4 w-full sm:gap-4 sm:grid-cols-3 sm:px-6 xl:grid-cols-4 lg:px-10">
             {dynamicMenus.map((menu) => {
               return (
                 <div
                   key={menu.id}
-                  // No fixed height - a long category name (e.g. "Burgers &
-                  // Shami") wraps to 2 lines on a narrow mobile card, and a
-                  // fixed h-[100px] used to clip/overlap that second line
-                  // with the "selected" icon. min-h keeps cards the same
-                  // size for the common (1-line) case without breaking the
-                  // rare long-name one.
-                  className="flex flex-col items-start justify-between gap-3 p-3 sm:p-4 rounded-lg min-h-[90px] sm:min-h-[100px] cursor-pointer"
+                  className={`group cursor-pointer overflow-hidden rounded-xl border border-white/10 shadow-md transition duration-200 hover:-translate-y-0.5 hover:shadow-xl ${
+                    selected?.id === menu.id ? "ring-2 ring-white/70" : ""
+                  }`}
                   style={{ backgroundColor: menu.bgColor }}
                   onClick={() => {
                     setSelected(menu);
@@ -456,17 +452,23 @@ const MenuContainer = ({ onAddToCart }) => {
                     setItemCount(0);
                   }}
                 >
-                  <div className="flex items-start justify-between w-full gap-2">
-                    <h1 className="text-[#f5f5f5] text-sm sm:text-lg font-semibold line-clamp-2 break-words min-w-0 flex-1">
-                      <MenuIcon icon={menu.icon} /> {menu.name}
-                    </h1>
+                  <div className="relative flex h-24 items-center justify-center overflow-hidden bg-black/10 sm:h-32">
+                    <MenuIcon icon={menu.icon} />
+                    {isImageIcon(menu.icon) && (
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
+                    )}
                     {selected?.id === menu.id && (
-                      <GrRadialSelected className="text-white shrink-0 mt-0.5" size={18} />
+                      <GrRadialSelected className="absolute right-3 top-3 text-white drop-shadow-md" size={20} />
                     )}
                   </div>
-                  <p className="text-[#ababab] text-xs sm:text-sm font-semibold">
-                    {menu.items.length} Items
-                  </p>
+                  <div className="flex min-h-[64px] flex-col items-start justify-center gap-1 px-2.5 py-2 sm:px-3">
+                    <h2 className="line-clamp-2 break-words text-[13px] font-semibold leading-snug text-[#f5f5f5] sm:text-sm">
+                      {menu.name}
+                    </h2>
+                    <span className="rounded-full bg-black/20 px-2 py-0.5 text-[10px] font-medium text-white/80 sm:text-[11px]">
+                      {menu.items.length} {menu.items.length === 1 ? "item" : "items"}
+                    </span>
+                  </div>
                 </div>
               );
             })}
