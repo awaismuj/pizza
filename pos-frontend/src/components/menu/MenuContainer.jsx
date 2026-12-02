@@ -8,11 +8,13 @@ import { getCategories, getDishes, getDeals } from "../../https";
 import { addItems } from "../../redux/slices/cartSlice";
 import { resolveImageUrl } from "../../utils";
 import { FoodIcon } from "../shared/AppIcons";
+import dealBadge from "../../assets/images/deal-badge.svg";
 
 // A category icon is either an emoji or an uploaded photo (a path like
 // "/uploads/fries-123.jpg"). Photos must be drawn as an <img>; printing the
 // value as text is what showed the raw path next to the category name.
-const isImageIcon = (value = "") => value.startsWith("http") || value.startsWith("/uploads/");
+const isImageIcon = (value = "") =>
+  value.startsWith("http") || value.startsWith("/") || value.startsWith("data:image/");
 
 const MenuIcon = ({ icon, onImageError }) =>
   isImageIcon(icon) ? (
@@ -114,10 +116,11 @@ const MenuContainer = ({ onAddToCart }) => {
     // A synthetic "Deals" tab, same shape as a category, prepended so it's
     // the first thing staff see — deals are usually the fastest sell.
     if (deals.length > 0) {
+      const dealImage = deals.find((deal) => isImageIcon(deal.image))?.image;
       const dealMenu = {
         id: "__deals__",
         name: "Deals",
-        icon: "flame",
+        icon: dealImage || dealBadge,
         items: deals.map((deal) => ({
           id: deal._id,
           name: deal.name,
